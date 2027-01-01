@@ -1,0 +1,86 @@
+name: ziedan-putra-spk
+services:
+  postgres:
+    build: { context: ., dockerfile: infrastructure/postgres/Dockerfile }
+    environment:
+      POSTGRES_DB: ziedan_putra_spk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run pnpm setup:env}
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:?Run pnpm setup:env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run pnpm setup:env}
+    volumes:
+      - ziedan-postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    networks: [private]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d ziedan_putra_spk']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://optibiz_migrator:${MIGRATOR_PASSWORD}@postgres:5432/ziedan_putra_spk
+    networks: [private]
+    depends_on:
+      postgres: { condition: service_healthy }
+  import-storage-init:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: runtime }
+    user: '0:0'
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ziedan-import-raw-data:/var/lib/optibiz-imports
+      - ./infrastructure/imports/prepare.mjs:/prepare.mjs:ro
+    command: ['/prepare.mjs']
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: runtime }
+    environment:
+      NODE_ENV: development
+      TRUST_PROXY_HOPS: '1'
+      APP_ORIGIN: ${APP_ORIGIN:?Run pnpm setup:env}
+      DATABASE_URL: postgresql://optibiz_app:${APP_DB_PASSWORD}@postgres:5432/ziedan_putra_spk
+      IMPORT_STORAGE_ROOT: /var/lib/optibiz-imports
+    volumes:
+      - ziedan-import-raw-data:/var/lib/optibiz-imports
+    networks: [private, edge]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      import-storage-init: { condition: service_completed_successfully }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test:
+        [
+          'CMD',
+          '/nodejs/bin/node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports: ['127.0.0.1:8081:8080']
+    networks: [edge]
+    depends_on:
+      api: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8080/']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+networks:
+  private: { internal: true }
+  edge: {}
+volumes:
+  ziedan-import-raw-data: {}
+  ziedan-postgres-data: {}

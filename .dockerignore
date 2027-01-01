@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.env*
+.git
+artifacts
+coverage
+**/src/generated
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+tests
+test-results
+playwright-report

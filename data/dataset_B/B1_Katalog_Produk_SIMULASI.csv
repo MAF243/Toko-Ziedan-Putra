@@ -1,0 +1,16 @@
+﻿product_id,nama_produk_sintetis,kategori,satuan_dasar,bobot_popularitas_simulasi,skor_kekritisan_simulasi_1_5,skor_musiman_potensial_simulasi_1_5,supplier_id_simulasi,margin_kotor_simulasi_persen,stok_awal_simulasi_unit,ambang_pesan_simulasi_unit,target_stok_simulasi_unit,keterangan_asal_label
+SIM-P01,Sampoerna Mild [nama simulasi],Rokok,bungkus,20,5,1,SIM-S01,12,55,24,95,Nama mendekati W04: Sampuran mild; belum verifikasi SKU
+SIM-P02,Marlboro Filter [nama simulasi],Rokok,bungkus,14,5,1,SIM-S01,14,42,18,80,Nama mendekati W04: Malboro filter; belum verifikasi SKU
+SIM-P03,Diplomat Ungu,Rokok,bungkus,12,5,1,SIM-S02,13,40,16,75,Disebut W04
+SIM-P04,Sirup Marjan,Minuman musiman,botol,3,3,5,SIM-S02,17,21,8,35,W07: potensial musiman; skor C4 hanyalah simulasi
+SIM-P05,Biskuit Kalengan,Biskuit,kaleng,2,3,5,SIM-S02,16,16,6,30,W07: kategori musiman
+SIM-P06,Gula 1 kg [simulasi SKU],Sembako,pak,7,4,4,SIM-S01,9,35,14,65,W07: gula; spesifikasi 1 kg disimulasikan
+SIM-P07,Kecap Botol [simulasi SKU],Bumbu,botol,4,3,4,SIM-S02,12,27,10,45,W07: kecap; merek/satuan simulasi
+SIM-P08,Saus Botol [simulasi SKU],Bumbu,botol,3,3,4,SIM-S02,11,22,9,40,W07: saus; merek/satuan simulasi
+SIM-P09,Beras 1 kg [produk tambahan simulasi],Sembako,pak,7,4,4,SIM-S01,8,35,14,65,Contoh sintetis dari kategori sembako (bukan SKU hasil wawancara)
+SIM-P10,Minyak Goreng 1 L [produk tambahan simulasi],Sembako,botol,5,4,4,SIM-S02,10,30,11,55,Contoh sintetis dari kategori sembako (bukan SKU hasil wawancara)
+SIM-P11,Bedak Bayi [simulasi SKU],Perawatan,pcs,1,2,1,SIM-S02,15,12,4,25,W06: jarang dibeli; tidak ada SKU rinci
+SIM-P12,Lem [simulasi SKU],Peralatan,tube,1,1,1,SIM-S02,18,12,4,25,W06: jarang dibeli; tidak ada SKU rinci
+SIM-P13,Minuman Kemasan [simulasi SKU],Minuman,botol,12,3,2,SIM-S01,20,44,18,85,"W08/K04: kategori minuman, margin numerik simulasi"
+SIM-P14,Mi Instan [simulasi SKU],Makanan,bungkus,16,4,2,SIM-S01,18,48,20,90,"W08/K04: kategori mi, margin numerik simulasi"
+SIM-P15,Sabun Mandi [produk tambahan simulasi],Perawatan,pcs,3,2,1,SIM-S02,16,19,6,35,Contoh sintetis tambahan (tidak disebut wawancara)

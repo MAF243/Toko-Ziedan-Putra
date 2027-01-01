@@ -1,0 +1,11 @@
+﻿test_id,skenario_simulasi,kategori,expected_behavior,catatan
+NEG-01,C4 is blank for one product,Data tidak lengkap,REJECT_MATRIX,Jangan imputasi skor tren dari data yang tidak ada
+NEG-02,C2 = -4 units,Stok negatif,REJECT_MATRIX,Menolak nilai stok negatif
+NEG-03,Jumlah produk hanya satu,Jumlah alternatif tidak memadai,REJECT_ANALYSIS,Minimal dua alternatif TOPSIS
+NEG-04,Seluruh nilai C3 = 0,Pembagi normalisasi nol,REJECT_ANALYSIS,Hindari pembagian dengan nol; definisikan kebijakan penanganan
+NEG-05,Bobot berjumlah 1.15,Bobot tidak dinormalisasi,REJECT_CONFIG,Wajib validasi bobot OWNER
+NEG-06,Role STAFF memanggil analisis TOPSIS,RBAC tidak sesuai D1,DENY_403,OWNER/MANAGER saja boleh lihat/jalankan
+NEG-07,Role MANAGER mengubah bobot,RBAC tidak sesuai D1,DENY_403,OWNER saja boleh mengubah bobot
+NEG-08,Akses ke toko tenant lain,Isolasi tenant,DENY_403_OR_404,Jangan bocorkan data tenant
+NEG-09,Penjualan qty 5 dengan stok tersedia 2,Insufficient inventory,REJECT_POST,"Tanpa stok negatif, tanpa partial side effect"
+NEG-10,Import transaction_id sama dua kali,Duplikasi transaksi,REJECT_DUPLICATE,Terapkan idempotensi transaksi/impor

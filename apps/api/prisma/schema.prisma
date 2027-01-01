@@ -1,0 +1,543 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+}
+
+enum RoleCode {
+  DEVELOPER
+  OWNER
+  MANAGER
+  STAFF
+}
+
+model User {
+  id             String          @id @default(uuid()) @db.Uuid
+  email          String          @unique @db.VarChar(254)
+  displayName    String          @db.VarChar(100)
+  passwordHash   String
+  status         Status          @default(ACTIVE)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  memberships    Membership[]
+  sessions       Session[]
+  stockMovements StockMovement[]
+  sales          Sale[]
+  historicalImports HistoricalImportBatch[]
+  historicalImportRevisions HistoricalImportRevision[]
+}
+
+model Organization {
+  id               String            @id @default(uuid()) @db.Uuid
+  name             String            @db.VarChar(100)
+  slug             String            @unique @db.VarChar(63)
+  timezone         String            @default("Asia/Jakarta") @db.VarChar(64)
+  currencyCode     String            @default("IDR") @db.VarChar(3)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  memberships      Membership[]
+  invitations      Invitation[]
+  stores           Store[]
+  categories       Category[]
+  products         Product[]
+  productUnits     ProductUnit[]
+  suppliers        Supplier[]
+  productSuppliers ProductSupplier[]
+  inventories      Inventory[]
+  stockMovements   StockMovement[]
+  sales            Sale[]
+  saleItems        SaleItem[]
+  historicalSources HistoricalImportSource[]
+  historicalImports HistoricalImportBatch[]
+  historicalSaleFacts HistoricalSaleFact[]
+}
+
+model Membership {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @db.Uuid
+  organizationId String       @db.Uuid
+  roleCode       RoleCode
+  status         Status       @default(ACTIVE)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  user           User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  role           Role         @relation(fields: [roleCode], references: [code], onDelete: Restrict)
+
+  @@unique([organizationId, userId])
+  @@index([userId, status])
+  @@index([organizationId, status])
+}
+
+model Role {
+  code        RoleCode         @id
+  name        String
+  memberships Membership[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  code        String           @id
+  description String
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleCode       RoleCode
+  permissionCode String
+  role           Role       @relation(fields: [roleCode], references: [code], onDelete: Restrict)
+  permission     Permission @relation(fields: [permissionCode], references: [code], onDelete: Restrict)
+
+  @@id([roleCode, permissionCode])
+}
+
+model Session {
+  id                   String    @id @default(uuid()) @db.Uuid
+  tokenHash            String    @unique @db.Char(64)
+  csrfToken            String    @db.VarChar(64)
+  userId               String?   @db.Uuid
+  activeOrganizationId String?   @db.Uuid
+  authenticatedAt      DateTime?
+  createdAt            DateTime  @default(now())
+  lastSeenAt           DateTime  @default(now())
+  expiresAt            DateTime
+  user                 User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Invitation {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  email          String       @db.VarChar(254)
+  roleCode       RoleCode
+  tokenHash      String       @unique @db.Char(64)
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt])
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String?  @db.Uuid
+  actorUserId    String?  @db.Uuid
+  action         String   @db.VarChar(64)
+  entityId       String?  @db.Uuid
+  requestId      String   @db.Uuid
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+}
+
+enum MovementType {
+  OPENING
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  SALE_OUT
+}
+
+model Store {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  code           String       @db.VarChar(40)
+  name           String       @db.VarChar(120)
+  address        String?      @db.VarChar(500)
+  timezone       String       @db.VarChar(64)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  inventories    Inventory[]
+  sales          Sale[]
+  historicalImports HistoricalImportBatch[]
+  historicalSaleFacts HistoricalSaleFact[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+}
+
+model Category {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String       @db.VarChar(120)
+  description    String?      @db.VarChar(500)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  products       Product[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, name])
+}
+
+model Product {
+  id                   String            @id @default(uuid()) @db.Uuid
+  organizationId       String            @db.Uuid
+  categoryId           String            @db.Uuid
+  sku                  String            @db.VarChar(64)
+  name                 String            @db.VarChar(120)
+  description          String?           @db.VarChar(500)
+  sellingPrice         Decimal           @db.Decimal(18, 2)
+  defaultCost          Decimal?          @db.Decimal(18, 2)
+  barcode              String?           @db.VarChar(64)
+  imageUrl             String?           @db.Text
+  unit                 String            @db.VarChar(24)
+  packSize             Int               @default(1)
+  minimumOrderQuantity Int?
+  lowStockThreshold    Int               @default(10)
+  isActive             Boolean           @default(true)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  organization         Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  category             Category          @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  unitPrices           ProductUnit[]
+  suppliers            ProductSupplier[]
+  inventories          Inventory[]
+  saleItems            SaleItem[]
+  historicalImportRows HistoricalImportRow[]
+  historicalSaleFacts  HistoricalSaleFact[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, sku])
+  @@unique([organizationId, barcode])
+  @@index([organizationId, categoryId])
+}
+
+model ProductUnit {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  productId      String       @db.Uuid
+  unitName       String       @db.VarChar(24)
+  conversionQty  Int
+  sellingPrice   Decimal      @db.Decimal(18, 2)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  product        Product      @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, productId, unitName])
+  @@index([organizationId, productId])
+}
+
+model Supplier {
+  id                  String            @id @default(uuid()) @db.Uuid
+  organizationId      String            @db.Uuid
+  code                String?           @db.VarChar(40)
+  name                String            @db.VarChar(120)
+  contactName         String?           @db.VarChar(120)
+  email               String?           @db.VarChar(254)
+  phone               String?           @db.VarChar(40)
+  address             String?           @db.VarChar(500)
+  defaultLeadTimeDays Int               @default(0)
+  isActive            Boolean           @default(true)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  organization        Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  products            ProductSupplier[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+}
+
+model ProductSupplier {
+  id                   String       @id @default(uuid()) @db.Uuid
+  organizationId       String       @db.Uuid
+  productId            String       @db.Uuid
+  supplierId           String       @db.Uuid
+  supplierSku          String?      @db.VarChar(64)
+  unitCost             Decimal?     @db.Decimal(18, 2)
+  leadTimeDays         Int
+  minimumOrderQuantity Int?
+  isPreferred          Boolean      @default(false)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  product              Product      @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  supplier             Supplier     @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, productId, supplierId])
+  @@index([organizationId, supplierId])
+}
+
+model Inventory {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  storeId        String          @db.Uuid
+  productId      String          @db.Uuid
+  quantityOnHand Int             @default(0)
+  version        Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  store          Store           @relation(fields: [organizationId, storeId], references: [organizationId, id], onDelete: Restrict)
+  product        Product         @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  movements      StockMovement[]
+  saleItems      SaleItem[]
+
+  @@unique([organizationId, id, storeId, productId])
+  @@unique([organizationId, storeId, productId])
+  @@index([organizationId, productId])
+}
+
+model StockMovement {
+  id              String       @id @default(uuid()) @db.Uuid
+  organizationId  String       @db.Uuid
+  storeId         String       @db.Uuid
+  productId       String       @db.Uuid
+  inventoryId     String       @db.Uuid
+  movementType    MovementType
+  quantityDelta   Int
+  quantityBefore  Int
+  quantityAfter   Int
+  sequence        Int
+  reason          String       @db.VarChar(500)
+  createdByUserId String       @db.Uuid
+  createdAt       DateTime     @default(now())
+  saleItemId      String?      @unique @db.Uuid
+  saleItem        SaleItem?    @relation(fields: [organizationId, saleItemId, inventoryId, storeId, productId], references: [organizationId, id, inventoryId, storeId, productId], onDelete: Restrict)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  inventory       Inventory    @relation(fields: [organizationId, inventoryId, storeId, productId], references: [organizationId, id, storeId, productId], onDelete: Restrict)
+  createdBy       User         @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([inventoryId, sequence])
+  @@unique([organizationId, saleItemId, inventoryId, storeId, productId], map: "StockMovement_sale_identity_key")
+  @@index([organizationId, createdAt, id])
+  @@index([organizationId, storeId, createdAt])
+  @@index([organizationId, productId, createdAt])
+  @@index([inventoryId, createdAt])
+}
+
+model Sale {
+  id                   String       @id @default(uuid()) @db.Uuid
+  organizationId       String       @db.Uuid
+  storeId              String       @db.Uuid
+  createdByUserId       String       @db.Uuid
+  reference            String       @db.VarChar(38)
+  soldAt               DateTime     @default(now())
+  createdAt            DateTime     @default(now())
+  status               String       @default("POSTED") @db.VarChar(12)
+  source               String       @default("MANUAL") @db.VarChar(12)
+  currencyCode         String       @db.VarChar(3)
+  storeNameSnapshot    String       @db.VarChar(120)
+  actorNameSnapshot    String       @db.VarChar(100)
+  totalAmount          Decimal      @db.Decimal(18, 2)
+  paymentMethod        String       @default("CASH") @db.VarChar(16)
+  cashPaid             Decimal?     @db.Decimal(18, 2)
+  changeAmount         Decimal?     @db.Decimal(18, 2)
+  itemCount            Int
+  idempotencyKey       String       @db.Uuid
+  requestFingerprint   String       @db.Char(64)
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  store                Store        @relation(fields: [organizationId, storeId], references: [organizationId, id], onDelete: Restrict)
+  createdBy            User         @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  items                SaleItem[]
+
+  @@unique([organizationId, id, storeId])
+  @@unique([organizationId, reference])
+  @@unique([organizationId, createdByUserId, idempotencyKey])
+  @@index([organizationId, soldAt, id])
+  @@index([organizationId, storeId, soldAt, id])
+}
+
+model SaleItem {
+  id                 String       @id @default(uuid()) @db.Uuid
+  organizationId     String       @db.Uuid
+  saleId             String       @db.Uuid
+  storeId            String       @db.Uuid
+  productId          String       @db.Uuid
+  inventoryId        String       @db.Uuid
+  skuSnapshot        String       @db.VarChar(64)
+  nameSnapshot       String       @db.VarChar(120)
+  unitSnapshot       String       @db.VarChar(24)
+  quantity           Int
+  soldQuantity       Int?
+  conversionQty      Int          @default(1)
+  unitPrice          Decimal      @db.Decimal(18, 2)
+  unitCostSnapshot   Decimal?     @db.Decimal(18, 2)
+  lineTotal          Decimal      @db.Decimal(18, 2)
+  createdAt          DateTime     @default(now())
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  sale               Sale         @relation(fields: [organizationId, saleId, storeId], references: [organizationId, id, storeId], onDelete: Restrict)
+  product            Product      @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  inventory          Inventory    @relation(fields: [organizationId, inventoryId, storeId, productId], references: [organizationId, id, storeId, productId], onDelete: Restrict)
+  movement           StockMovement?
+
+  @@unique([saleId, productId, unitSnapshot])
+  @@unique([organizationId, id, inventoryId, storeId, productId], map: "SaleItem_org_id_inventory_store_product_key")
+  @@index([organizationId, productId, createdAt])
+}
+
+model RateLimit {
+  key       String   @id @db.VarChar(160)
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+
+model HistoricalImportSource {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  identifier String @db.VarChar(100)
+  createdAt DateTime @default(now())
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  batches HistoricalImportBatch[]
+  rows HistoricalImportRow[]
+  facts HistoricalSaleFact[]
+  @@unique([organizationId, id])
+  @@unique([organizationId, identifier])
+}
+
+model HistoricalImportBatch {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  storeId String @db.Uuid
+  sourceId String @db.Uuid
+  createdByUserId String @db.Uuid
+  idempotencyKey String @db.Uuid
+  requestFingerprint String @db.Char(64)
+  storageKey String @unique @db.VarChar(100)
+  rawFileSha256 String @db.Char(64)
+  fileSize Int
+  originalFilename String @db.VarChar(255)
+  format String @db.VarChar(4)
+  granularity String @db.VarChar(24)
+  sourceType String @db.VarChar(12)
+  timezone String @db.VarChar(64)
+  status String @default("UPLOADED") @db.VarChar(24)
+  headers Json @default("[]")
+  sheets Json @default("[]")
+  sheetName String? @db.VarChar(100)
+  mappingRevision Int @default(0)
+  validationRevision Int @default(0)
+  validRowCount Int @default(0)
+  invalidRowCount Int @default(0)
+  duplicateCount Int @default(0)
+  conflictCount Int @default(0)
+  fileReplay Boolean @default(false)
+  issues Json @default("[]")
+  claimToken String? @db.Uuid
+  claimExpiresAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  expiresAt DateTime
+  retentionUntil DateTime
+  rawPurgedAt DateTime?
+  acceptedAt DateTime?
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  store Store @relation(fields: [organizationId, storeId], references: [organizationId, id], onDelete: Restrict)
+  source HistoricalImportSource @relation(fields: [organizationId, sourceId], references: [organizationId, id], onDelete: Restrict)
+  createdBy User @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  revisions HistoricalImportRevision[]
+  facts HistoricalSaleFact[]
+  @@unique([organizationId, id])
+  @@unique([organizationId, createdByUserId, idempotencyKey], map: "HistoricalImportBatch_org_actor_idempotency_key")
+  @@index([organizationId, storeId, createdAt, id])
+  @@index([organizationId, sourceId, rawFileSha256])
+  @@index([retentionUntil, rawPurgedAt])
+}
+
+model HistoricalImportRevision {
+  organizationId String @db.Uuid
+  batchId String @db.Uuid
+  revision Int
+  assignments Json
+  headers Json
+  sheetName String? @db.VarChar(100)
+  createdByUserId String @db.Uuid
+  createdAt DateTime @default(now())
+  batch HistoricalImportBatch @relation(fields: [organizationId, batchId], references: [organizationId, id], onDelete: Restrict)
+  createdBy User @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  rows HistoricalImportRow[]
+  issues HistoricalImportValidationIssue[]
+  @@id([organizationId, batchId, revision])
+}
+
+model HistoricalImportRow {
+  organizationId String @db.Uuid
+  batchId String @db.Uuid
+  revision Int
+  record Int
+  reference Json
+  normalized Json?
+  productId String? @db.Uuid
+  classification String @db.VarChar(12)
+  duplicate String @db.VarChar(16)
+  issues Json
+  sourceId String @db.Uuid
+  semanticKey String?
+  semanticPayload String?
+  keySha256 String? @db.Char(64)
+  payloadSha256 String? @db.Char(64)
+  validation HistoricalImportRevision @relation(fields: [organizationId, batchId, revision], references: [organizationId, batchId, revision], onDelete: Restrict)
+  source HistoricalImportSource @relation(fields: [organizationId, sourceId], references: [organizationId, id], onDelete: Restrict)
+  product Product? @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  @@id([organizationId, batchId, revision, record])
+  @@index([organizationId, sourceId, keySha256])
+  @@index([organizationId, sourceId, payloadSha256])
+}
+
+model HistoricalImportValidationIssue {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  batchId String @db.Uuid
+  revision Int
+  record Int
+  sequence Int
+  issue Json
+  validation HistoricalImportRevision @relation(fields: [organizationId, batchId, revision], references: [organizationId, batchId, revision], onDelete: Restrict)
+  @@unique([organizationId, batchId, revision, record, sequence])
+}
+
+
+model HistoricalSaleFact {
+  id             String                 @id @default(uuid()) @db.Uuid
+  organizationId String                 @db.Uuid
+  storeId        String                 @db.Uuid
+  sourceId       String                 @db.Uuid
+  productId      String?                @db.Uuid
+  batchId        String                 @db.Uuid
+  record         Int
+  granularity    String                 @db.VarChar(24)
+  soldAt         DateTime
+  timezone       String                 @db.VarChar(64)
+  quantity       Int
+  unitPrice      Decimal?               @db.Decimal(18, 2)
+  totalAmount    Decimal?               @db.Decimal(18, 2)
+  sourceRecordId String?                @db.VarChar(100)
+  transactionId  String?                @db.VarChar(100)
+  skuSnapshot    String                 @db.VarChar(64)
+  nameSnapshot   String?                @db.VarChar(120)
+  unitSnapshot   String?                @db.VarChar(24)
+  semanticKey    String?
+  payloadSha256  String?                @db.Char(64)
+  acceptedAt     DateTime               @default(now())
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  store          Store                  @relation(fields: [organizationId, storeId], references: [organizationId, id], onDelete: Restrict)
+  source         HistoricalImportSource @relation(fields: [organizationId, sourceId], references: [organizationId, id], onDelete: Restrict)
+  product        Product?               @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  batch          HistoricalImportBatch  @relation(fields: [organizationId, batchId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, sourceId, semanticKey])
+  @@index([organizationId, storeId, soldAt, id])
+  @@index([organizationId, productId, soldAt, id])
+  @@index([organizationId, batchId, record])
+}

@@ -1,0 +1,33 @@
+{
+  "name": "spk-toko-ziedan-putra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistem Pendukung Keputusan Optimasi Persediaan Produk dan Restock pada Toko Ziedan Putra Berbasis Website Menggunakan Metode TOPSIS",
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "lint": "eslint apps --max-warnings=0",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "db:generate": "pnpm --filter @optibiz/api db:generate",
+    "db:migrate": "pnpm --filter @optibiz/api db:migrate",
+    "dev:web": "pnpm --filter @optibiz/web dev",
+    "dev:api": "pnpm --filter @optibiz/api dev",
+    "setup:env": "node scripts/setup-env.mjs",
+    "seed:ziedan": "node scripts/seed-toko-ziedan-putra.mjs",
+    "security:source": "node scripts/security-check.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "24.19.0",
+    "eslint": "10.11.0",
+    "globals": "17.12.0",
+    "prettier": "3.9.9",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.70.1"
+  }
+}

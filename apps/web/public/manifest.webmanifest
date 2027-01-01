@@ -1,0 +1,11 @@
+{
+  "name": "SPK Toko Ziedan Putra — Optimasi Persediaan & Kasir POS",
+  "short_name": "Ziedan Putra",
+  "description": "Sistem Pendukung Keputusan Optimasi Persediaan Produk dan Restock TOPSIS serta Kasir POS Toko Ziedan Putra.",
+  "start_url": "/onboarding",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7fa",
+  "theme_color": "#00897b",
+  "lang": "id"
+}

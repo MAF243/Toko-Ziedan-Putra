@@ -1,0 +1,3 @@
+﻿supplier_id,label,lead_time_jam_simulasi,rentang_wawancara_jam,biaya_relatif,hubungan_produk
+SIM-S01,Supplier cepat (SIMULASI),1.75,"1,5–2",lebih mahal (sesuai deskripsi wawancara),ASUMSI sintetis; belum divalidasi
+SIM-S02,Supplier lambat (SIMULASI),5.0,4–6,lebih murah (sesuai deskripsi wawancara),ASUMSI sintetis; belum divalidasi

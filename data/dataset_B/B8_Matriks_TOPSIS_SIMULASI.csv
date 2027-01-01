@@ -1,0 +1,16 @@
+﻿store_id,analisis_as_of,period_start,period_end,product_id,produk,C1_volume_unit,C2_sisa_stok_unit,C3_frekuensi_transaksi_unik,C4_skor_potensi_musiman_1_5,C5_skor_kekritisan_1_5,C6_lead_time_jam,C7_margin_kotor_persen,status_data,catatan_C4
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P01,Sampoerna Mild [nama simulasi],743,80,478,1,5,1.75,12,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P02,Marlboro Filter [nama simulasi],504,68,334,1,5,1.75,14,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P03,Diplomat Ungu,449,62,306,1,5,5.0,13,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P04,Sirup Marjan,118,32,69,5,3,5.0,17,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P05,Biskuit Kalengan,81,26,56,5,3,5.0,16,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P06,Gula 1 kg [simulasi SKU],237,57,164,4,4,1.75,9,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P07,Kecap Botol [simulasi SKU],156,39,99,4,3,5.0,12,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P08,Saus Botol [simulasi SKU],145,35,91,4,3,5.0,11,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P09,Beras 1 kg [produk tambahan simulasi],278,58,184,4,4,1.75,8,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P10,Minyak Goreng 1 L [produk tambahan simulasi],172,55,113,4,4,5.0,10,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P11,Bedak Bayi [simulasi SKU],24,20,19,1,2,5.0,15,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P12,Lem [simulasi SKU],35,23,24,1,1,5.0,18,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P13,Minuman Kemasan [simulasi SKU],458,72,288,2,3,1.75,20,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P14,Mi Instan [simulasi SKU],596,89,368,2,4,1.75,18,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
+TOKO-SIM-001,2026-10-17,2026-08-23,2026-10-17,SIM-P15,Sabun Mandi [produk tambahan simulasi],127,31,81,1,2,5.0,16,SELURUH NILAI SIMULASI,Skor skenario pakar sintetis; BUKAN statistik seasonality empiris
